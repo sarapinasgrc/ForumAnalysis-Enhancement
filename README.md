@@ -1,98 +1,88 @@
 # Forum Analysis and Enhancement
 
-In collaboration with Marina Gómez, María Magro y Ángela Durán.
+**Topic modelling, clustering and sentiment analysis of 25,000+ forum posts, with a sentiment-based emoji recommender and an interactive dashboard.**
 
-## Introduction
+![Python](https://img.shields.io/badge/Python-3.x-3776AB?logo=python&logoColor=white)
+![Jupyter](https://img.shields.io/badge/Jupyter-Notebook-F37626?logo=jupyter&logoColor=white)
+![NLP](https://img.shields.io/badge/NLP-Topic%20Modelling%20%7C%20Sentiment-informational)
 
-This project focuses on analyzing user-generated content from an online forum to extract meaningful insights and improve organization. Techniques such as topic modeling, sentiment analysis, and clustering are applied to explore the variability in language, sentiment, and themes across forum posts. Additionally, recommendations for enhancing user experience are developed based on the findings.
-
----
-
-## Datasets
-
-### Primary Datasets
-- **Forum Dataset**: Scraped from [Something Awful Forums](https://forums.somethingawful.com).
-- **Emoji Dataset**: Sourced from [Kaggle](https://www.kaggle.com/datasets/subinium/emojiimage-dataset).
-
-### Supplementary Datasets
-- **NRC Lexicon Dataset & Vader Lexicon** for sentiment analysis.
-- **GloVe Pre-trained Embeddings** for word vectorization.
+Final project for a Machine Learning course. Developed in collaboration with Marina Gómez, María Magro and Ángela Durán.
 
 ---
 
-## Data Collection
+## Overview
 
-Web scraping was performed using Python's `BeautifulSoup` library, with over 25,000 forum posts collected.
+Online forums generate large amounts of unstructured text that is hard to navigate. This project analyses user-generated content from a public forum to understand **what people talk about** (topics), **how they feel** (sentiment and emotion) and **how posts group together** (clusters), and uses those findings to propose a user-experience enhancement: **recommending emojis that match the emotional tone of each post**.
 
----
+## Pipeline
 
-## Preprocessing Pipeline
+```mermaid
+flowchart LR
+    A[Web scraping<br/>25,000+ posts] --> B[Preprocessing]
+    B --> C[Vectorization<br/>TF-IDF · GloVe · LDA]
+    C --> D[Dimensionality reduction<br/>SVD · PCA]
+    D --> E[Clustering]
+    B --> F[Sentiment analysis<br/>NRC · VADER]
+    E --> G[Emoji recommendation<br/>Top 3 per post]
+    F --> G
+    G --> H[Interactive dashboard]
+```
 
-Steps included:
-1. HTML tag removal.
-2. Contraction expansion.
-3. Tokenization.
-4. Lemmatization.
-5. Stopword removal.
+## Data
 
----
+| Dataset | Source | Use |
+|---|---|---|
+| Forum posts (25,000+) | Scraped from [Something Awful Forums](https://forums.somethingawful.com) with `BeautifulSoup` | Main corpus |
+| Emoji dataset | [Kaggle](https://www.kaggle.com/datasets/subinium/emojiimage-dataset) | Emoji descriptions for matching |
+| NRC Emotion Lexicon, VADER | Public lexicons | Emotion and polarity scoring |
+| GloVe pre-trained embeddings | Public embeddings | Word vectorization |
 
-## Vectorization Techniques
+## Methods
 
-1. **TF-IDF**
-2. **GloVe**
-3. **LDA (Mallet)**
+**Preprocessing.** HTML tag removal, contraction expansion, tokenization, lemmatization and stopword removal.
 
-Dimensionality reduction was achieved using:
-- **SVD**: Applied to TF-IDF.
-- **PCA**: Applied to GloVe embeddings.
+**Vectorization and dimensionality reduction.**
 
----
+| Representation | Reduction |
+|---|---|
+| TF-IDF | SVD |
+| GloVe embeddings | PCA |
+| LDA topic model (Mallet) | none |
 
-## Clustering
+**Clustering.** The number of clusters was chosen per representation using the elbow method and silhouette-based scores.
 
-### Optimal Number of Clusters
-- For **GloVe**, 95 clusters gave the highest combined score, but the complexity was impractical.
-- We chose **65 clusters** (second-highest score, silhouette: 0.9658), balancing performance and interpretability.
+**Sentiment analysis.** The NRC lexicon classifies posts and emojis into emotions (e.g. joy, anger), and VADER provides positive, negative or neutral polarity.
 
-### Final Choice
-- **TF-IDF with 15 clusters** was selected as it aligned with its elbow method and provided a manageable level of detail for further analysis.
+**Emoji recommendation.** Posts and emojis are compared with cosine similarity, and the three closest emojis are suggested for each post. A second approach maps topics (represented with GloVe embeddings) to emojis to give richer and more diverse suggestions.
 
----
+## Results
 
-## Sentiment Analysis and Emoji Recommendation
+| Representation | Clusters | Rationale |
+|---|---|---|
+| TF-IDF + SVD | **15** | Matched the elbow criterion and gave a level of detail suitable for further analysis |
+| GloVe + PCA | **65** | Silhouette score of 0.9658. A 95-cluster solution scored highest overall but was too complex to interpret, so the second-best option was chosen |
 
-### Methodology
-
-#### Sentiment Analysis
-- **NRC Lexicon**: Classified posts and emojis into emotions (e.g., 'Joy', 'Anger').
-- **Vader**: Polarity scores for positive, negative, or neutral sentiment.
-
-#### Emoji Recommendation
-1. **Cosine Similarity**: Matched forum posts to emojis with the closest emotional tone.
-2. **Top 3 Emojis**: Recommended for each post.
-
-#### Topic Modeling for Emoji Recommendation
-1. **GloVe Embeddings**: Represented topics and emojis.
-2. **Cosine Similarity**: Mapped topics to emojis, ensuring rich and diverse interpretations.
-
----
+The final pipeline combines the cluster assignment, the sentiment profile of each post and the emoji similarity ranking into a single recommendation step that also works on new, unseen posts.
 
 ## Dashboard
 
-### Features
+An interactive dashboard (`Dashboard_Forum_Enhacement.ipynb`) lets users explore the results:
 
-1. **Cluster Visualization**
-   - Interactive scatter plots of clusters.
-   - Post details on selection (e.g., title, cluster, recommended emojis).
+- **Cluster visualization:** interactive scatter plots, with post title, cluster and recommended emojis shown on selection
+- **Post selector:** filter posts by sentiment, topic and emotion
+- **Emoji cloud:** highlights the emojis most relevant to the selected content
+- **Recommendation pipeline:** runs sentiment analysis and clustering on a new post and returns suggested emojis
 
-2. **Post Selector**
-   - Filter posts by sentiment, topic, and emotion.
+## Repository structure
 
-3. **Emoji Cloud**
-   - Highlights emotionally relevant emojis for user exploration.
+```
+├── Data/                              Datasets used in the project
+├── scrap_all.py                       Forum scraping script
+├── Notebook_final_project_ML.ipynb    Full analysis: preprocessing, clustering, sentiment, recommendation
+├── Dashboard_Forum_Enhacement.ipynb   Interactive dashboard
+└── report final.pdf                   Full project report
+```
 
-4. **Emoji Recommendation Pipeline**
-   - Processes new posts with sentiment analysis and clustering.
+## Authors
 
----
+Sara Piñas García · Marina Gómez · María Magro · Ángela Durán
